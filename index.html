@@ -9,24 +9,52 @@
   <link rel="icon" href="DJ.jpeg" type="image/jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #fbfaf8;
       --text: #1a1a1a;
       --muted: #6b6b6b;
       --line: rgba(0, 0, 0, 0.1);
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --sans: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --serif: 'Instrument Serif', Georgia, serif;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #101010;
-        --text: #ededed;
-        --muted: #9a9a9a;
-        --line: rgba(255, 255, 255, 0.12);
-      }
+    [data-theme="dark"] {
+      --bg: #101010;
+      --text: #ededed;
+      --muted: #9a9a9a;
+      --line: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ---- Dark-mode toggle ---- */
+
+    .theme-toggle {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: var(--line);
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--text);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      background: var(--muted);
+      color: var(--bg);
+      transform: rotate(20deg) scale(1.08);
     }
 
     *,
@@ -151,6 +179,7 @@
 </head>
 
 <body>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">☀️</button>
   <main>
     <img class="photo" src="DJ.jpeg" alt="Divy Jain" />
 
@@ -195,6 +224,38 @@
       <a href="https://www.linkedin.com/in/divyj913" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </nav>
   </main>
+  <script>
+    (() => {
+      const toggle = document.getElementById('themeToggle');
+      const root = document.documentElement;
+      const STORAGE_KEY = 'theme';
+
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          root.setAttribute('data-theme', 'dark');
+          toggle.textContent = '🌙';
+        } else {
+          root.removeAttribute('data-theme');
+          toggle.textContent = '☀️';
+        }
+      }
+
+      // Load saved preference, fallback to system preference
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        applyTheme(saved);
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      }
+
+      toggle.addEventListener('click', () => {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        localStorage.setItem(STORAGE_KEY, next);
+        applyTheme(next);
+      });
+    })();
+  </script>
 </body>
 
 </html>
